@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriPulse Simulator — The Green Detective</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="../team_logo.jpg" alt="AgriPulse Logo">
+            <h1>AgriPulse Simulator</h1>
+        </div>
+        <p class="tagline">The Green Detective: Interactive Soil Health & Precision Agriculture System</p>
+    </header>
+
+    <main>
+        <div class="sidebar">
+            <div class="nav-item active" onclick="showModule('initialize')">
+                <span>🌱</span> Baseline Initialization
+            </div>
+            <div class="nav-item" onclick="showModule('image-intel')">
+                <span>📷</span> Soil Image Intelligence
+            </div>
+            <div class="nav-item" onclick="showModule('simulator')">
+                <span>🧪</span> Amendment Simulator
+            </div>
+            <div class="nav-item" onclick="showModule('dashboard')">
+                <span>📊</span> Visual Dashboard
+            </div>
+            <div class="nav-item" onclick="showModule('comparison')">
+                <span>⚖️</span> Scenario Comparison
+            </div>
+            <div class="nav-item" onclick="showModule('predictor')">
+                <span>🌾</span> Crop Suitability
+            </div>
+            <div class="nav-item" onclick="showModule('report')">
+                <span>📋</span> Simulation Report
+            </div>
+        </div>
+
+        <div class="content-area">
+            <!-- Module 1: Baseline Initialization -->
+            <section id="mod-initialize" class="module animate-fade">
+                <h2 class="module-title">Baseline Soil Initialization</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Preset Soil</label>
+                        <select id="preset-select" onchange="loadPreset()">
+                            <option value="none">Manual Input</option>
+                            <option value="dayalbagh">Dayalbagh Soil</option>
+                            <option value="global">Global Reference Soil</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>pH</label><input type="number" id="base-ph" step="0.1" value="7.0"></div>
+                    <div class="form-group"><label>EC (dS/m)</label><input type="number" id="base-ec" step="0.01" value="0.5"></div>
+                    <div class="form-group"><label>Organic Carbon (%)</label><input type="number" id="base-oc" step="0.01" value="0.5"></div>
+                    <div class="form-group"><label>Available P (kg/ha)</label><input type="number" id="base-p" step="1" value="40"></div>
+                    <div class="form-group"><label>Available K (kg/ha)</label><input type="number" id="base-k" step="1" value="150"></div>
+                    <div class="form-group"><label>Sulfur (kg/ha)</label><input type="number" id="base-s" step="1" value="20"></div>
+                    <div class="form-group"><label>Calcium (ppm)</label><input type="number" id="base-ca" step="1" value="600"></div>
+                </div>
+                <button class="btn btn-primary" onclick="saveBaseline()">Save Baseline State</button>
+            </section>
+
+            <!-- Module 10: Soil Image Intelligence -->
+            <section id="mod-image-intel" class="module animate-fade" style="display:none;">
+                <h2 class="module-title">Soil Image Intelligence</h2>
+                <div class="camera-module">
+                    <video id="camera-preview" autoplay playsinline></video>
+                    <canvas id="image-canvas" style="display:none;"></canvas>
+                    <div class="sim-controls">
+                        <button class="btn btn-secondary" onclick="startCamera()">📷 Use Camera</button>
+                        <button class="btn btn-secondary" onclick="triggerUpload()">📤 Upload Image</button>
+                        <input type="file" id="image-upload" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+                        <button class="btn btn-primary" onclick="captureAndAnalyze()">Analyze Soil</button>
+                    </div>
+                    <div id="image-results" class="results-container" style="display:none; margin-top: 2rem;">
+                        <div class="result-card">
+                            <h3>Estimated Parameters</h3>
+                            <ul id="estimated-params-list" style="list-style: none; padding: 0;"></ul>
+                        </div>
+                        <div class="result-card">
+                            <h3>Visual Insights</h3>
+                            <p id="image-narrative"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="disclaimer">
+                    <strong>⚠️ Scientific Disclaimer:</strong> Soil image analysis provides approximate estimates based on visual indicators. Results should be validated through laboratory testing for precision agriculture decisions.
+                </div>
+            </section>
+
+            <!-- Module 2 & 3: Amendment Simulator & Time-Step Engine -->
+            <section id="mod-simulator" class="module animate-fade" style="display:none;">
+                <h2 class="module-title">Amendment Simulator</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Amendment Type</label>
+                        <select id="amendment-type">
+                            <option value="compost">Compost / FYM</option>
+                            <option value="urea">Urea</option>
+                            <option value="dap">DAP</option>
+                            <option value="ssp">SSP</option>
+                            <option value="mop">MOP</option>
+                            <option value="gypsum">Gypsum</option>
+                            <option value="lime">Lime</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Quantity (t/ha for organic, kg/ha for chemical)</label>
+                        <input type="number" id="amendment-qty" value="10">
+                    </div>
+                    <div class="form-group">
+                        <label>Frequency</label>
+                        <select id="amendment-freq">
+                            <option value="once">One-time</option>
+                            <option value="seasonal">Seasonal</option>
+                            <option value="annual">Annual</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cycles (Seasons)</label>
+                        <input type="number" id="sim-cycles" min="1" max="5" value="3">
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="runSimulation()">Run Time-Step Simulation</button>
+            </section>
+
+            <!-- Module 4 & 5: Visual Dashboard & SQI -->
+            <section id="mod-dashboard" class="module animate-fade" style="display:none;">
+                <h2 class="module-title">Visual Simulation Dashboard</h2>
+                <div class="results-container" style="grid-template-columns: 1fr 2fr;">
+                    <div class="result-card sqi-gauge">
+                        <h3>Soil Quality Index (SQI)</h3>
+                        <div id="sqi-meter" class="sqi-value">0</div>
+                        <div id="sqi-label" style="font-weight:bold; margin-top: 0.5rem;">Initialize soil first</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>Nutrient Trajectory</h3>
+                        <div class="chart-container" id="trajectory-chart">
+                            <!-- SVG Chart will be injected here -->
+                        </div>
+                    </div>
+                </div>
+                <div class="result-card" style="margin-top:2rem;">
+                    <h3>Before vs After Simulation</h3>
+                    <table style="width:100%; border-collapse: collapse; margin-top: 1rem;">
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--border); text-align: left;">
+                                <th style="padding: 10px;">Parameter</th>
+                                <th style="padding: 10px;">Baseline</th>
+                                <th style="padding: 10px;">Simulated</th>
+                                <th style="padding: 10px;">Delta</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparison-table-body">
+                            <!-- Rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Module 8: Scenario Comparison -->
+            <section id="mod-comparison" class="module animate-fade" style="display:none;">
+                <h2 class="module-title">Scenario Comparison Mode</h2>
+                <div class="results-container">
+                    <div class="result-card">
+                        <h3>Scenario A (Organic Focused)</h3>
+                        <p>10t/ha Compost seasonal</p>
+                        <div id="comparison-a-summary"></div>
+                    </div>
+                    <div class="result-card">
+                        <h3>Scenario B (Chemical Focused)</h3>
+                        <p>150kg/ha Urea seasonal</p>
+                        <div id="comparison-b-summary"></div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="margin-top: 2rem;" onclick="runComparison()">Run Side-by-Side Comparison</button>
+            </section>
+
+            <!-- Module 6: Crop Suitability Predictor -->
+            <section id="mod-predictor" class="module animate-fade" style="display:none;">
+                <h2 class="module-title">Crop Suitability Predictor</h2>
+                <div class="results-container" id="suitability-result">
+                    <!-- Results will be injected here -->
+                </div>
+            </section>
+
+            <!-- Module 7 & 9: AI Insights & Report -->
+            <section id="mod-report" class="module animate-fade" style="display:none;">
+                <h2 class="module-title">Simulation Report & AI Insights</h2>
+                <div class="result-card">
+                    <h3>AI-Style Insights</h3>
+                    <div id="ai-insights-text" style="line-height: 1.6; font-style: italic; color: #a5d6a7;">
+                        No simulation data available.
+                    </div>
+                </div>
+                <div class="sim-controls" style="margin-top: 2rem;">
+                    <button class="btn btn-primary" onclick="exportPDF()">📄 Generate PDF Report</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 AgriPulse — Precision Agriculture Paradigms. Developed for Sustainable Agriculture.</p>
+    </footer>
+
+    <!-- Logic Scripts -->
+    <script src="js/simulation-engine.js"></script>
+    <script src="js/image-logic.js"></script>
+    <script src="js/chart-engine.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
